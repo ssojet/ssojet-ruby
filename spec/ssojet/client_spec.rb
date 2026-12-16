@@ -7,7 +7,7 @@ RSpec.describe SSOJet::Client do
 
   def login_and_callback(client = self.client, return_to: "/dashboard")
     start = client.start_login(return_to: return_to)
-    query = authorize(start.authorization_url)
+    query = approve_at_provider(start.authorization_url)
     client.handle_callback(code: query["code"], state: query["state"], iss: query["iss"],
                            transaction_cookie: start.transaction_cookie)
   end
@@ -142,7 +142,7 @@ RSpec.describe SSOJet::Client do
 
     it "rejects a callback naming another issuer (RFC 9207)" do
       start = client.start_login
-      query = authorize(start.authorization_url)
+      query = approve_at_provider(start.authorization_url)
       expect do
         client.handle_callback(code: query["code"], state: query["state"], iss: "https://evil.example.com/",
                                transaction_cookie: start.transaction_cookie)

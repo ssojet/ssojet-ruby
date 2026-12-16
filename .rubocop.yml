@@ -20,6 +20,7 @@ Layout/LineLength:
 RSpec/SpecFilePathFormat:
   CustomTransform:
     SSOJet: ssojet
+    OmniAuth: omniauth
 
 Style/StringLiterals:
   EnforcedStyle: double_quotes
@@ -64,4 +65,3 @@ RSpec/NestedGroups:
 RSpec/DescribeClass:
   Exclude:
     - "spec/ssojet/management/resources_spec.rb"
-    - "spec/integration/**/*"

@@ -18,7 +18,7 @@ module SpecHelpers
   end
 
   # Runs the authorize step at the mock provider and returns the callback query.
-  def authorize(url)
+  def approve_at_provider(url)
     response = Net::HTTP.get_response(URI(url))
     URI.decode_www_form(URI(response["location"]).query).to_h
   end

@@ -27,7 +27,7 @@ Gem::Specification.new do |spec|
     "rubygems_mfa_required" => "true"
   }
 
-  spec.files = Dir["lib/**/*.rb", "README.md", "CHANGELOG.md", "LICENSE", "SECURITY.md"]
+  spec.files = Dir["lib/**/*.rb", "config/**/*.rb", "README.md", "CHANGELOG.md", "LICENSE", "SECURITY.md"]
   spec.require_paths = ["lib"]
 
   # The one runtime dependency: ID-token signature and claim verification.

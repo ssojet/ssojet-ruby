@@ -1,0 +1,67 @@
+plugins:
+  - rubocop-performance
+  - rubocop-rake
+  - rubocop-rspec
+
+AllCops:
+  TargetRubyVersion: 3.2
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - "vendor/**/*"
+    - "pkg/**/*"
+    - "tmp/**/*"
+
+Layout/LineLength:
+  Max: 120
+  Exclude:
+    - "spec/ssojet/management/resources_spec.rb"
+
+RSpec/SpecFilePathFormat:
+  CustomTransform:
+    SSOJet: ssojet
+
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+
+Style/Documentation:
+  Exclude:
+    - "spec/**/*"
+
+Metrics/ClassLength:
+  Max: 300
+Metrics/ModuleLength:
+  Max: 200
+Metrics/MethodLength:
+  Max: 25
+Metrics/AbcSize:
+  Max: 35
+Metrics/CyclomaticComplexity:
+  Max: 10
+Metrics/PerceivedComplexity:
+  Max: 10
+Metrics/ParameterLists:
+  CountKeywordArgs: false
+
+Metrics/BlockLength:
+  Exclude:
+    - "spec/**/*"
+    - "*.gemspec"
+
+Naming/FileName:
+  Exclude:
+    - "lib/ssojet.rb"
+
+# Specs are table-driven and exercise whole flows.
+RSpec/ExampleLength:
+  Enabled: false
+RSpec/MultipleExpectations:
+  Enabled: false
+RSpec/MultipleMemoizedHelpers:
+  Enabled: false
+RSpec/NestedGroups:
+  Max: 4
+RSpec/DescribeClass:
+  Exclude:
+    - "spec/ssojet/management/resources_spec.rb"
+    - "spec/integration/**/*"

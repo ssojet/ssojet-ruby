@@ -75,11 +75,15 @@ jobs:
           persist-credentials: false
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
-          ruby-version: "4.0"
+          ruby-version: "3.4"
       - uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+        with:
+          # RubyGems.org account ID that owns the gem; needed only for the
+          # first push of a new gem through a pending trusted publisher.
+          owner: ${{ vars.RUBYGEMS_OWNER_ID }}
       - name: Build gem
         run: gem build ssojet.gemspec --strict
       - name: Push gem
         env:
           REF_NAME: ${{ github.ref_name }}
-        run: gem push "ssojet-${REF_NAME#v}.gem"
+        run: gem push --verbose "ssojet-${REF_NAME#v}.gem"

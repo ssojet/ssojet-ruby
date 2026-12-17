@@ -48,6 +48,11 @@ RSpec.describe OmniAuth::Strategies::SSOJet do
     expect(last_response.body).to eq("none")
   end
 
+  it "forwards each allow-listed parameter, encoded, and drops the rest" do
+    start_login(SpecHelpers::LOGIN_QUERY)
+    expect_forwarded_login_params(last_response.location, url("/auth/ssojet/callback"))
+  end
+
   it "builds the auth hash from the verified ID token" do
     start_login(organization: "org_1", nonce: "x")
     params = URI.decode_www_form(URI(last_response.location).query).to_h

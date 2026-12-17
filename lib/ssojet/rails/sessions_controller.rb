@@ -10,7 +10,7 @@ module SSOJet
     after_action :no_store
 
     def login
-      start = ssojet_client.start_login(return_to: params[:return_to], authorization_params: login_params)
+      start = ssojet_client.start_login(return_to: params[:returnTo], authorization_params: login_params)
       ssojet_apply_cookies([Cookies.store_transaction(start.transaction_cookie)])
       redirect_to start.authorization_url, allow_other_host: true
     end
@@ -34,7 +34,7 @@ module SSOJet
       id_token = ssojet_session&.id_token
       reset_session
       ssojet_apply_cookies(Cookies.clear_session(request.cookies) + [Cookies.clear_transaction])
-      result = ssojet_client.logout(return_to: params[:return_to], id_token: id_token)
+      result = ssojet_client.logout(return_to: params[:returnTo], id_token: id_token)
       redirect_to result.redirect_to, allow_other_host: result.idp_logout_supported, status: :see_other
     end
 

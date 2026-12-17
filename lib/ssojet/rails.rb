@@ -12,7 +12,7 @@ module SSOJet
   #   # config/initializers/ssojet.rb
   #   Rails.application.config.ssojet.client = SSOJet::Client.new(
   #     domain: ENV.fetch("SSOJET_DOMAIN"), client_id: ..., client_secret: ...,
-  #     app_base_url: "https://app.example.com", session_secrets: [ENV.fetch("SSOJET_SESSION_SECRET")]
+  #     app_base_url: "https://app.example.com", session_secrets: [ENV.fetch("SSOJET_SESSION_ENCRYPTION_KEY")]
   #   )
   #
   #   # config/routes.rb (the client's callback_path must be "/auth/callback")
@@ -28,7 +28,7 @@ module SSOJet
     # The SSOJet::Client the engine uses (required).
     config.ssojet.client = nil
     # Query parameters of the login route forwarded to SSOJet.
-    config.ssojet.login_params = %w[organization connection login_hint prompt]
+    config.ssojet.login_params = %w[connection_id connection organization login_hint prompt]
     # Called in the controller with the error when a callback fails; when
     # nil, a plain 400 page is rendered.
     config.ssojet.on_error = nil

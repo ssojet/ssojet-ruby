@@ -10,7 +10,7 @@ module SSOJet
   #
   #   use SSOJet::Rack::Middleware, client: SSOJET_CLIENT
   #
-  # Routes (configurable): <tt>GET /auth/login?return_to=/path</tt>,
+  # Routes (configurable): <tt>GET /auth/login?returnTo=/path</tt>,
   # <tt>GET {callback_path}</tt>, <tt>POST /auth/logout</tt>.
   module Rack
     ENV_CLIENT = "ssojet.client"
@@ -64,7 +64,8 @@ module SSOJet
     # +login_params+:: query parameters of the login route forwarded to SSOJet.
     # +on_error+:: <tt>call(env, error)</tt> returning a Rack response for a failed callback.
     class Middleware
-      DEFAULT_LOGIN_PARAMS = %w[organization connection login_hint prompt].freeze
+      RETURN_TO = "returnTo"
+      DEFAULT_LOGIN_PARAMS = %w[connection_id connection organization login_hint prompt].freeze
 
       def initialize(app, client:, login_path: "/auth/login", logout_path: "/auth/logout",
                      login_params: DEFAULT_LOGIN_PARAMS, on_error: nil)
@@ -116,7 +117,7 @@ module SSOJet
       def login(env)
         request = ::Rack::Request.new(env)
         params = @login_params.to_h { [_1, request.GET[_1]] }.select { |_, v| v.is_a?(String) && !v.empty? }
-        start = @client.start_login(return_to: request.GET["return_to"], authorization_params: params)
+        start = @client.start_login(return_to: request.GET[RETURN_TO], authorization_params: params)
         redirect(start.authorization_url) do |response|
           Rack.apply(response, [Cookies.store_transaction(start.transaction_cookie)], config)
         end
@@ -148,7 +149,7 @@ module SSOJet
 
         id_token = Rack.session(env)&.id_token
         reset_rack_session(env)
-        result = @client.logout(return_to: request.POST["return_to"], id_token: id_token)
+        result = @client.logout(return_to: request.POST[RETURN_TO] || request.GET[RETURN_TO], id_token: id_token)
         ops = Cookies.clear_session(request.cookies) + [Cookies.clear_transaction]
         redirect(result.redirect_to, 303) { Rack.apply(_1, ops, config) }
       end

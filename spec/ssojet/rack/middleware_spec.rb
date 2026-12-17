@@ -36,14 +36,14 @@ RSpec.describe SSOJet::Rack::Middleware do
   def cookie_header(name) = set_cookies.find { _1.start_with?("#{name}=") }
 
   def sign_in(return_to: "/dashboard")
-    get url("/auth/login"), return_to: return_to
+    get url("/auth/login"), returnTo: return_to
     query = approve_at_provider(last_response.location)
     get url("/auth/callback"), query
   end
 
   describe "login" do
     it "redirects to SSOJet with forwarded parameters and sets the transaction cookie" do
-      get url("/auth/login"), return_to: "/dashboard", organization: "org_1", scope: "admin"
+      get url("/auth/login"), returnTo: "/dashboard", organization: "org_1", scope: "admin"
       expect(last_response.status).to eq(302)
       params = URI.decode_www_form(URI(last_response.location).query).to_h
       expect(params).to include("organization" => "org_1", "scope" => "openid profile email offline_access")
@@ -51,6 +51,16 @@ RSpec.describe SSOJet::Rack::Middleware do
       expect(header).to match(/HttpOnly/i).and match(/SameSite=Lax/i).and match(/secure/i)
         .and match(%r{path=/}i).and match(/max-age=600/i)
       expect(last_response.headers["cache-control"]).to eq("no-store")
+    end
+
+    it "forwards each allow-listed parameter, encoded, and drops the rest" do
+      get url("/auth/login"), SpecHelpers::LOGIN_QUERY.merge("returnTo" => "/dashboard")
+      expect_forwarded_login_params(last_response.location, url("/auth/callback"))
+    end
+
+    it "redirects to the returnTo path after the callback" do
+      sign_in(return_to: "/after")
+      expect(last_response.location).to eq("/after")
     end
 
     it "only answers GET" do
@@ -164,7 +174,7 @@ RSpec.describe SSOJet::Rack::Middleware do
     end
 
     it "clears the session and redirects with 303" do
-      post url("/auth/logout"), { return_to: "//evil.example.com" }, "HTTP_ORIGIN" => SpecHelpers::APP
+      post url("/auth/logout"), { returnTo: "//evil.example.com" }, "HTTP_ORIGIN" => SpecHelpers::APP
       expect(last_response.status).to eq(303)
       expect(last_response.location).to eq("#{SpecHelpers::APP}/")
       expect(cookie_header("__ssojet_session")).to match(/max-age=0/i)

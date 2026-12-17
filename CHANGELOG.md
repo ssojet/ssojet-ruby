@@ -6,6 +6,13 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- The login and logout routes (Rack middleware and Rails engine) read the
+  `returnTo` parameter, the same name as the other SSOJet SDKs.
+- `connection_id` is forwarded to `/authorize` along with `connection`,
+  `organization`, `login_hint` and `prompt`; nothing else is.
+- Documented environment variables: `SSOJET_SESSION_ENCRYPTION_KEY` and
+  `SSOJET_MANAGEMENT_CLIENT_ID` / `SSOJET_MANAGEMENT_CLIENT_SECRET`.
+
 ### 0.1.0
 
 First release.

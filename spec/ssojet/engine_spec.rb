@@ -24,7 +24,7 @@ RSpec.describe SSOJet::Engine do
   def cookie_header(name) = set_cookies.find { _1.start_with?("#{name}=") }
 
   def sign_in(return_to: "/private")
-    get url("/auth/login"), return_to: return_to, organization: "org_1"
+    get url("/auth/login"), returnTo: return_to, organization: "org_1"
     get url("/auth/callback"), approve_at_provider(last_response.location)
   end
 
@@ -35,7 +35,7 @@ RSpec.describe SSOJet::Engine do
 
   it "redirects signed-out browsers to login and back after the callback" do
     get url("/private")
-    expect(last_response.location).to eq(url("/auth/login?return_to=%2Fprivate"))
+    expect(last_response.location).to eq(url("/auth/login?returnTo=%2Fprivate"))
     get last_response.location
     expect(last_response.location).to start_with("https://tenant.auth.example.com/oauth2/authorize?")
     expect(URI.decode_www_form(URI(last_response.location).query).to_h).not_to have_key("organization")
@@ -52,6 +52,11 @@ RSpec.describe SSOJet::Engine do
     params = URI.decode_www_form(URI(last_response.location).query).to_h
     expect(params["organization"]).to eq("org_1")
     expect(params["nonce"]).not_to eq("x")
+  end
+
+  it "forwards each allow-listed parameter, encoded, and drops the rest" do
+    get url("/auth/login"), SpecHelpers::LOGIN_QUERY.merge("returnTo" => "/private")
+    expect_forwarded_login_params(last_response.location, url("/auth/callback"))
   end
 
   it "answers 401 to signed-out non-HTML requests" do
@@ -124,7 +129,7 @@ RSpec.describe SSOJet::Engine do
 
     it "signs out with a valid token and same origin" do
       token = csrf_token
-      post url("/auth/logout"), { authenticity_token: token, return_to: "https://evil.example.com" },
+      post url("/auth/logout"), { authenticity_token: token, returnTo: "https://evil.example.com" },
            "HTTP_ORIGIN" => SpecHelpers::APP
       expect(last_response.status).to eq(303)
       expect(last_response.location).to eq(url("/"))

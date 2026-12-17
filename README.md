@@ -42,7 +42,7 @@ SSOJET = SSOJet::Client.new(
   client_id: ENV.fetch("SSOJET_CLIENT_ID"),
   client_secret: ENV.fetch("SSOJET_CLIENT_SECRET"),
   app_base_url: "https://your-app.example.com",          # http only for localhost
-  session_secrets: [ENV.fetch("SSOJET_SESSION_SECRET")], # prepend a new one to rotate
+  session_secrets: [ENV.fetch("SSOJET_SESSION_ENCRYPTION_KEY")], # prepend a new one to rotate
   # callback_path: "/auth/callback",
   # scope: "openid profile email offline_access",
   # authorization_params: { "connection" => "..." },
@@ -60,7 +60,7 @@ With `gem "ssojet"` in the Gemfile, Bundler loads the engine along with Rails.
 # config/initializers/ssojet.rb
 Rails.application.config.ssojet.client = SSOJet::Client.new(...)   # as above
 # Optional:
-# Rails.application.config.ssojet.login_params = %w[organization connection login_hint prompt]
+# Rails.application.config.ssojet.login_params = %w[connection_id connection organization login_hint prompt]
 # Rails.application.config.ssojet.on_error = ->(error) { redirect_to "/", alert: "Sign-in failed" }
 ```
 
@@ -69,8 +69,11 @@ Rails.application.config.ssojet.client = SSOJet::Client.new(...)   # as above
 mount SSOJet::Engine, at: "/auth"
 ```
 
-This adds `GET /auth/login?return_to=/path`, `GET /auth/callback` and
-`POST /auth/logout`. In controllers and views:
+This adds `GET /auth/login?returnTo=/path`, `GET /auth/callback` and
+`POST /auth/logout` (which reads a `returnTo` form field). The login route forwards only
+`connection_id`, `connection`, `organization`, `login_hint` and `prompt` to `/authorize`
+(e.g. `/auth/login?login_hint=jane@acme.com&connection=acme-okta`); other query parameters
+are dropped. In controllers and views:
 
 ```ruby
 class DashboardController < ApplicationController
@@ -87,7 +90,7 @@ end
 <% if ssojet_signed_in? %>
   <%= button_to "Sign out", ssojet.logout_path %>   <%# POST with the authenticity token %>
 <% else %>
-  <%= link_to "Sign in", ssojet.login_path(return_to: request.fullpath) %>
+  <%= link_to "Sign in", ssojet.login_path(returnTo: request.fullpath) %>
 <% end %>
 ```
 
@@ -164,8 +167,8 @@ discovery at runtime and switches to RP-initiated logout when it appears.
 
 ```ruby
 mgmt = SSOJet::Management::Client.new(
-  client_id: ENV.fetch("SSOJET_M2M_CLIENT_ID"),
-  client_secret: ENV.fetch("SSOJET_M2M_CLIENT_SECRET"),
+  client_id: ENV.fetch("SSOJET_MANAGEMENT_CLIENT_ID"),
+  client_secret: ENV.fetch("SSOJET_MANAGEMENT_CLIENT_SECRET"),
   # max_retries: 2,   # retries are off by default
 )
 
@@ -236,7 +239,7 @@ seconds are rejected; record `webhook-id` to reject replays within that window.
 - The app's own session is reset on login (session fixation). Logout is a
   `POST` checked against the app's origin, plus Rails' authenticity token in
   the engine.
-- `return_to` accepts same-origin paths only: absolute and scheme-relative
+- The `returnTo` query parameter (the `return_to:` option) accepts same-origin paths only: absolute and scheme-relative
   URLs, backslashes, control characters and their percent-encoded forms fall
   back to `/`.
 - Management path segments are percent-encoded and dot segments refused.

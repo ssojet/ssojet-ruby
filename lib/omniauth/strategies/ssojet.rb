@@ -26,7 +26,7 @@ module OmniAuth
       # The ::SSOJet::Client to use (required).
       option :client, nil
       # Request-phase parameters forwarded to SSOJet.
-      option :forward_params, %w[organization connection login_hint prompt]
+      option :forward_params, %w[connection_id connection organization login_hint prompt]
 
       args [:client]
 

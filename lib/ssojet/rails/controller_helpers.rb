@@ -38,7 +38,7 @@ module SSOJet
       return if ssojet_signed_in?
 
       if request.get? && request.format.html?
-        redirect_to ssojet.login_path(return_to: request.fullpath)
+        redirect_to ssojet.login_path(returnTo: request.fullpath)
       else
         head :unauthorized
       end

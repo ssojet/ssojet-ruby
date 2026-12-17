@@ -77,6 +77,10 @@ jobs:
         with:
           ruby-version: "3.4"
       - uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+        with:
+          # RubyGems.org account ID that owns the gem; needed only for the
+          # first push of a new gem through a pending trusted publisher.
+          owner: ${{ vars.RUBYGEMS_OWNER_ID }}
       - name: Build gem
         run: gem build ssojet.gemspec --strict
       - name: Push gem

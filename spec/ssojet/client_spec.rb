@@ -236,7 +236,8 @@ RSpec.describe SSOJet::Client do
 
     it "rejects a non-numeric exp and an iat in the future" do
       expect_invalid(provider.id_token("iat" => Time.now.to_i + 600))
-      expect_invalid(provider.raw_token(provider.claims("exp" => "soon")))
+      # jwt 3 reports a non-numeric exp as invalid, jwt 2 as expired: rejected either way.
+      expect { verify(provider.raw_token(provider.claims("exp" => "soon"))) }.to raise_error(SSOJet::TokenError)
     end
 
     it "rejects a token not yet valid (nbf)" do

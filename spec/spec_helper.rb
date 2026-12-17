@@ -3,7 +3,7 @@
 require "simplecov"
 SimpleCov.start do
   enable_coverage :branch
-  skip "/spec/"
+  add_filter "/spec/"
   track_files "{lib,config}/**/*.rb"
   minimum_coverage line: 90
 end

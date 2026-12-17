@@ -13,6 +13,9 @@ require_relative "ssojet/cookies"
 require_relative "ssojet/webhook"
 require_relative "ssojet/management/client"
 
+# In a Rails app (Bundler requires the gem after Rails), load the engine too.
+require_relative "ssojet/rails" if defined?(Rails::Railtie)
+
 # The official SSOJet SDK for Ruby.
 #
 # * SSOJet::Client: sign users in (OIDC authorization code + PKCE).
